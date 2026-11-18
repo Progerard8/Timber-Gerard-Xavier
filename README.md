@@ -4,8 +4,7 @@ Un clon simple del popular joc **Timberman**, desenvolupat durant les classes de
 
 ## Contingut del repositori
 - ``timber.cpp`` - Codi del joc
-- ``funcions.cpp`` - Funcions auxiliars del joc
-- ``funcions.h`` - Arxiu de capçalera amb els prototips de les funcions auxiliars
+- ``timber.cpp`` - Funcions auxiliars del joc
 - ``graphics/`` - Carpeta amb els grafics del joc
 - ``fonts/`` - Carpeta amb la font utilitzada per els textos del joc
 - ``sound/`` - Arxius de so del joc (S'implementara en els proxims dies)
