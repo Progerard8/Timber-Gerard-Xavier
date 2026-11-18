@@ -1,0 +1,10 @@
+﻿  main.cpp
+C:\SFML64\include\SFML\System\Exception.hpp(41,47): warning C4275: non dll-interface class 'std::runtime_error' used as base for dll-interface class 'sf::Exception'
+  (compiling source file 'main.cpp')
+      C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\include\stdexcept(100,30):
+      see declaration of 'std::runtime_error'
+      C:\SFML64\include\SFML\System\Exception.hpp(41,23):
+      see declaration of 'sf::Exception'
+  
+F:\CFGS\Timber\main.cpp(23,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
+  Timber.vcxproj -> F:\CFGS\Timber\x64\Debug\Timber.exe
