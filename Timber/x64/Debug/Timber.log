@@ -1,10 +1,23 @@
-﻿  main.cpp
+﻿  TimberSFML3.cpp
 C:\SFML64\include\SFML\System\Exception.hpp(41,47): warning C4275: non dll-interface class 'std::runtime_error' used as base for dll-interface class 'sf::Exception'
-  (compiling source file 'main.cpp')
+  (compiling source file 'TimberSFML3.cpp')
       C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\include\stdexcept(100,30):
       see declaration of 'std::runtime_error'
       C:\SFML64\include\SFML\System\Exception.hpp(41,23):
       see declaration of 'sf::Exception'
   
-F:\CFGS\Timber\main.cpp(23,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
-  Timber.vcxproj -> F:\CFGS\Timber\x64\Debug\Timber.exe
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(65,32): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(76,26): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(83,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(88,28): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(93,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(100,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(109,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(113,27): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(165,25): warning C4834: discarding return value of function with [[nodiscard]] attribute
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(209,37): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(225,37): warning C4244: '+=': conversion from 'double' to 'float', possible loss of data
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(347,60): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(348,16): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\TimberSFML3.cpp(370,16): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+  Timber.vcxproj -> C:\Users\CFGS1\Documents\GitHub\Timber-Gerard-Xavier\x64\Debug\Timber.exe

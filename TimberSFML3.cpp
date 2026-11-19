@@ -62,19 +62,21 @@ int main()
 	Texture textureBackground;
 
 	// Load a graphic into the texture
-	textureBackground.loadFromFile("graphics/background.png");
+	textureBackground.loadFromFile("graphics/new_background.png");
 
 	// Create a sprite and Attach the texture to the sprite
 	Sprite spriteBackground(textureBackground);
 
 	// Set the spriteBackground to cover the screen
 	spriteBackground.setPosition({ 0, 0 });
+	spriteBackground.setScale({3,2.25});
 
 	// Make a tree sprite
 	Texture textureTree;
-	textureTree.loadFromFile("graphics/tree.png");
+	textureTree.loadFromFile("graphics/new_tree.png");
 	Sprite spriteTree(textureTree);
 	spriteTree.setPosition({810, 0});
+	spriteTree.setScale({4,4});
 
 	// Make a RIP sprite
 	Texture textureRIP;
@@ -88,13 +90,14 @@ int main()
 	spritePlayer.setPosition({ 810, 720 });
 	// Prepare the axe
 	Texture textureAxe;
-	textureAxe.loadFromFile("graphics/axe.png");
+	textureAxe.loadFromFile("graphics/new_axe.png");
 	Sprite spriteAxe(textureAxe);
 	spriteAxe.setPosition({ 810, 840 });
+	spriteAxe.setScale({ 2.5,2.5 });
 	
 	// Prepare the flying log
 	Texture textureLog;
-	textureLog.loadFromFile("graphics/log.png");
+	textureLog.loadFromFile("graphics/new_log.png");
 	Sprite spriteLog(textureLog);
 	spriteLog.setPosition({ 810, 720 });
 	bool logActive = false;
@@ -107,7 +110,7 @@ int main()
 
 	// make 3 cloud sprites from 1 texture
 	Texture textureCloud;
-	textureCloud.loadFromFile("graphics/cloud.png");
+	textureCloud.loadFromFile("graphics/new_cloud.png");
 
 	NPC NPCTable[NUM_NPC] = {
 	NPC (textureBee, 1000, 400, -1, 2000),
@@ -116,7 +119,7 @@ int main()
 	NPC(textureCloud, 500, 200, 1, -200)
 	};
 
-	Font font("fonts/KOMIKAB_.ttf");
+	Font font("fonts/KOMIKAP_.ttf");
 	Text messageText(font);
 	messageText.setString("Press Enter to start!");
 	messageText.setCharacterSize(75);
@@ -145,7 +148,7 @@ int main()
 	//--------------------------------------------------------
 	//  CONFIGURACIÓ BRANQUES
 	//--------------------------------------------------------
-	Texture textureBranch("graphics/branch.png");
+	Texture textureBranch("graphics/new_branch.png");
 	Side branchPositions[NUM_BRANCHES];
 	Sprite branches[NUM_BRANCHES] = { Sprite(textureBranch),Sprite(textureBranch),Sprite(textureBranch),
 	Sprite(textureBranch),Sprite(textureBranch),Sprite(textureBranch) };
