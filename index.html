@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timber · Un clon de Timberman en C++ i SFML 3</title>
+<meta name="description" content="Timber és un clon de Timberman fet en C++17 amb SFML 3: captures, controls, estructura del codi i guia per compilar-lo. Projecte de Programació de La Salle Girona.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Timber · Un clon de Timberman en C++ i SFML 3">
+<meta property="og:description" content="Talla l'arbre, esquiva les branques i no et quedis sense temps.">
+<meta property="og:image" content="https://progerard8.github.io/Timber-Gerard-Xavier/img/preview.jpg">
+<meta name="theme-color" content="#0a0f1e">
+<style>
+@font-face { font-family: "Komika"; src: url("fonts/KOMIKAP_.ttf") format("truetype"); font-display: swap; }
+:root {
+  --bg: #0a0f1e; --bg2: #0e1630; --card: #131c36; --line: #25335a;
+  --text: #e6ebf7; --muted: #9aa8c7; --accent: #e8833a; --accent2: #f4b36b; --green: #6bbd8a;
+  --radius: 14px; --max: 1120px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  margin: 0; color: var(--text); line-height: 1.65; font-size: 17px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(1100px 520px at 85% -8%, rgba(232,131,58,.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 18%, rgba(70,110,200,.14), transparent 60%),
+    var(--bg);
+}
+img { max-width: 100%; display: block; }
+a { color: var(--accent2); }
+a:hover { color: #fff; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+h1, h2, h3, .brand, .btn, .stat b { font-family: "Komika", system-ui, sans-serif; letter-spacing: .02em; font-weight: normal; }
+
+/* ---- top bar ---- */
+.top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: rgba(10,15,30,.82); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+.brand { font-size: 24px; color: var(--accent); text-decoration: none; margin-right: auto; }
+.top nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.top nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+.top nav a:hover { color: #fff; }
+@media (max-width: 860px) { .top nav { display: none; } }
+
+/* ---- buttons ---- */
+.btn { display: inline-block; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-size: 17px; border: 2px solid var(--accent); color: #fff; background: var(--accent); transition: transform .15s, background .15s; }
+.btn:hover { transform: translateY(-2px); background: #f0954f; color: #fff; }
+.btn.ghost { background: transparent; color: var(--accent2); }
+.btn.ghost:hover { background: rgba(232,131,58,.14); color: #fff; }
+
+/* ---- hero ---- */
+.hero { padding: 70px 0 46px; }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center; }
+.kicker { color: var(--accent); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin: 0 0 12px; }
+.hero h1 { font-size: clamp(64px, 11vw, 124px); line-height: .95; margin: 0 0 14px; color: #fff; text-shadow: 0 5px 0 rgba(232,131,58,.55); }
+.lead { font-size: 20px; color: #cdd6ec; max-width: 34ch; margin: 0 0 26px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.shot { border-radius: var(--radius); overflow: hidden; border: 2px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 6px rgba(232,131,58,.08); }
+.shot img { width: 100%; height: auto; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 40px; } }
+
+/* ---- stats ---- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0 20px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.stat b { display: block; font-size: 26px; color: var(--accent2); }
+.stat span { color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat b { font-size: 21px; } }
+
+/* ---- sections ---- */
+section { padding: 54px 0 12px; }
+h2 { font-size: clamp(30px, 4.2vw, 42px); margin: 0 0 8px; color: #fff; }
+h2::after { content: ""; display: block; width: 74px; height: 5px; border-radius: 3px; background: var(--accent); margin-top: 10px; }
+.sub { color: var(--muted); max-width: 70ch; margin: 14px 0 26px; }
+h3 { font-size: 21px; margin: 0 0 6px; color: var(--accent2); }
+
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+@media (max-width: 900px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .grid3, .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.card p { margin: 0; color: #c3cde4; font-size: 16px; }
+.card .n { font-family: "Komika"; color: var(--accent); font-size: 15px; letter-spacing: .1em; }
+
+/* ---- gallery ---- */
+figure { margin: 0; }
+.gal a { display: block; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); transition: transform .18s, border-color .18s; }
+.gal a:hover { transform: translateY(-3px); border-color: var(--accent); }
+.gal img { width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 14.5px; margin-top: 8px; }
+figcaption b { color: var(--text); }
+
+/* ---- controls ---- */
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 860px) { .keys { grid-template-columns: repeat(2, 1fr); } }
+.key { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; text-align: center; }
+kbd { display: inline-block; min-width: 64px; padding: 10px 16px; margin-bottom: 10px; font-family: "Komika"; font-size: 22px; color: #fff;
+  background: linear-gradient(#2a3a68, #1b2748); border: 2px solid #3a4d85; border-bottom-width: 5px; border-radius: 10px; }
+.key p { margin: 0; color: #c3cde4; font-size: 15px; }
+
+/* ---- sprites ---- */
+.sprites { display: flex; flex-wrap: wrap; gap: 14px; }
+.sprite { flex: 1 1 150px; background:
+    conic-gradient(#182341 25%, #141d37 0 50%, #182341 0 75%, #141d37 0) 0 0 / 22px 22px;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 10px 12px; text-align: center; }
+.sprite .art { height: 150px; display: flex; align-items: center; justify-content: center; }
+.sprite img { image-rendering: pixelated; max-height: 140px; width: auto; }
+.sprite img.smooth { image-rendering: auto; }
+.sprite span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+/* ---- diagrams ---- */
+.diagram { background: #fff; border-radius: var(--radius); padding: 14px; border: 1px solid var(--line); }
+.diagram img { margin: 0 auto; width: 100%; height: auto; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; margin: 28px 0; }
+.cols.rev .txt { order: 2; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .cols.rev .txt { order: 0; } }
+.txt p { color: #c3cde4; margin: 8px 0; }
+
+/* ---- code ---- */
+.codeblock { margin: 20px 0; }
+.codeblock > .head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; margin-bottom: 8px; }
+.codeblock .head code { color: var(--muted); font-size: 14px; }
+.hl { margin: 0; border-radius: 12px; border: 1px solid var(--line); overflow-x: auto; }
+.hl pre { margin: 0; padding: 16px 18px; font: 14.5px/1.55 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #6e7681 }
+.hl { background: #0d1117; color: #E6EDF3 }
+.hl .c { color: #8B949E; font-style: italic } /* Comment */
+.hl .err { color: #F85149 } /* Error */
+.hl .esc { color: #E6EDF3 } /* Escape */
+.hl .g { color: #E6EDF3 } /* Generic */
+.hl .k { color: #FF7B72 } /* Keyword */
+.hl .l { color: #A5D6FF } /* Literal */
+.hl .n { color: #E6EDF3 } /* Name */
+.hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+.hl .x { color: #E6EDF3 } /* Other */
+.hl .p { color: #E6EDF3 } /* Punctuation */
+.hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #FFA198 } /* Generic.Error */
+.hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.hl .go { color: #8B949E } /* Generic.Output */
+.hl .gp { color: #8B949E } /* Generic.Prompt */
+.hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #79C0FF } /* Generic.Subheading */
+.hl .gt { color: #FF7B72 } /* Generic.Traceback */
+.hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.hl .kc { color: #79C0FF } /* Keyword.Constant */
+.hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+.hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+.hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+.hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+.hl .kt { color: #FF7B72 } /* Keyword.Type */
+.hl .ld { color: #79C0FF } /* Literal.Date */
+.hl .m { color: #A5D6FF } /* Literal.Number */
+.hl .s { color: #A5D6FF } /* Literal.String */
+.hl .na { color: #E6EDF3 } /* Name.Attribute */
+.hl .nb { color: #E6EDF3 } /* Name.Builtin */
+.hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #FFA657 } /* Name.Entity */
+.hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.hl .nn { color: #FF7B72 } /* Name.Namespace */
+.hl .nx { color: #E6EDF3 } /* Name.Other */
+.hl .py { color: #79C0FF } /* Name.Property */
+.hl .nt { color: #7EE787 } /* Name.Tag */
+.hl .nv { color: #79C0FF } /* Name.Variable */
+.hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.hl .w { color: #6E7681 } /* Text.Whitespace */
+.hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+.hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.hl .sa { color: #79C0FF } /* Literal.String.Affix */
+.hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.hl .sc { color: #A5D6FF } /* Literal.String.Char */
+.hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+.hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+.hl .se { color: #79C0FF } /* Literal.String.Escape */
+.hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+.hl .sx { color: #A5D6FF } /* Literal.String.Other */
+.hl .sr { color: #79C0FF } /* Literal.String.Regex */
+.hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+.hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.hl .vc { color: #79C0FF } /* Name.Variable.Class */
+.hl .vg { color: #79C0FF } /* Name.Variable.Global */
+.hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+.hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+.hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+.hl { background: #0d1117 !important; }
+
+/* ---- steps / table ---- */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+ol.steps li { counter-increment: s; position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 16px 62px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-family: "Komika"; display: grid; place-items: center; font-size: 17px; }
+code.i { background: #0d1530; border: 1px solid var(--line); padding: 1px 7px; border-radius: 6px; font-size: .9em; color: var(--accent2); word-break: break-word; }
+.tablewrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); margin-top: 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 560px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #18234a; color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--accent2); white-space: nowrap; }
+
+/* ---- fixes ---- */
+.fixes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (max-width: 760px) { .fixes { grid-template-columns: 1fr; } }
+.fix { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; padding: 14px 16px; }
+.fix b { color: #fff; display: block; margin-bottom: 2px; }
+.fix span { color: #b9c5df; font-size: 15px; }
+
+/* ---- downloads ---- */
+.dl .card { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.dl .btn { align-self: flex-start; }
+
+footer { margin-top: 70px; padding: 30px 0 46px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 10px; top: 10px; background: #fff; color: #000; padding: 8px 12px; z-index: 99; }
+:focus-visible { outline: 3px solid var(--accent2); outline-offset: 3px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#joc">Salta al contingut</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">TIMBER</a>
+    <nav aria-label="Seccions">
+      <a href="#joc">El joc</a>
+      <a href="#captures">Captures</a>
+      <a href="#controls">Controls</a>
+      <a href="#personatges">Personatges</a>
+      <a href="#funcionament">Com funciona</a>
+      <a href="#codi">Codi</a>
+      <a href="#compilar">Compilar</a>
+    </nav>
+    <a class="btn ghost" style="padding:8px 14px;font-size:15px" href="https://github.com/Progerard8/Timber-Gerard-Xavier">GitHub</a>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Programació · La Salle Girona</p>
+      <h1>Timber</h1>
+      <p class="lead">Talla l'arbre, esquiva les branques i no et quedis sense temps. Un clon de <i>Timberman</i> fet en C++ amb SFML 3.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Progerard8/Timber-Gerard-Xavier">Veure el codi</a>
+        <a class="btn ghost" href="#compilar">Com compilar-lo</a>
+      </div>
+    </div>
+    <div class="shot">
+      <img src="img/12_game_chop24.png" width="1280" height="720" alt="Timber en marxa: un bruixot talla un arbre en un bosc fosc; hi ha una branca a la dreta, un tronc volant, la puntuació 24 i el temps restant.">
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats" aria-label="Dades del projecte">
+    <div class="stat"><b>C++17</b><span>llenguatge</span></div>
+    <div class="stat"><b>SFML 3</b><span>gràfics, so i teclat</span></div>
+    <div class="stat"><b>1920×1080</b><span>a 60 FPS</span></div>
+    <div class="stat"><b>4 mòduls</b><span>main, NPC, Branches, HUD</span></div>
+  </div>
+</div>
+
+<section id="joc">
+  <div class="wrap">
+    <h2>El joc</h2>
+    <p class="sub">Ets un bruixot llenyataire i has de tallar un arbre altíssim. Cada cop que talles, les branques baixen un nivell: si una arriba on ets tu, la partida s'acaba. I el temps no s'atura, només es recupera tallant.</p>
+    <div class="grid3">
+      <div class="card"><span class="n">01</span><h3>Talla i canvia de costat</h3><p>Cada fletxa et posa a un costat de l'arbre i fa volar un tronc cap al costat contrari.</p></div>
+      <div class="card"><span class="n">02</span><h3>Branques que maten</h3><p>Surten a l'atzar a esquerra o dreta. Si aterra una al teu costat, queda una làpida i un «SQUISHED!».</p></div>
+      <div class="card"><span class="n">03</span><h3>Barra de temps</h3><p>Comences amb 6 segons. Cada tall en dóna una mica més, però cada cop menys.</p></div>
+      <div class="card"><span class="n">04</span><h3>Entitats mòbils</h3><p>Núvols i una abella creuen la pantalla a velocitats i alçades diferents.</p></div>
+      <div class="card"><span class="n">05</span><h3>Sons</h3><p>So en tallar, un altre en morir i un tercer quan s'acaba el temps.</p></div>
+      <div class="card"><span class="n">06</span><h3>HUD</h3><p>Puntuació, FPS i temps restant, refrescats 4 cops per segon.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="captures">
+  <div class="wrap">
+    <h2>Captures</h2>
+    <p class="sub">Imatges reals del joc en execució. Clica'n una per veure-la a mida completa.</p>
+    <div class="grid3 gal">
+      <figure><a href="img/01_start.png"><img loading="lazy" src="img/01_start.png" width="1280" height="720" alt="Pantalla d'inici amb el missatge Press Enter to start i el jugador a l'esquerra de l'arbre"></a><figcaption><b>Pantalla d'inici.</b> Esperant que premis Enter.</figcaption></figure>
+      <figure><a href="img/10_game_chop6.png"><img loading="lazy" src="img/10_game_chop6.png" width="1280" height="720" alt="Partida en marxa amb una branca a l'esquerra a punt d'arribar al jugador i l'abella volant"></a><figcaption><b>Una branca s'acosta.</b> L'abella vola per sobre.</figcaption></figure>
+      <figure><a href="img/11_game_chop14.png"><img loading="lazy" src="img/11_game_chop14.png" width="1280" height="720" alt="Branques a banda i banda de l'arbre i un tronc volant"></a><figcaption><b>Branques a dues bandes.</b> Cal triar bé el costat.</figcaption></figure>
+      <figure><a href="img/03_chop_right_log.png"><img loading="lazy" src="img/03_chop_right_log.png" width="1280" height="720" alt="El jugador a la dreta de l'arbre i un tronc que vola cap a l'esquerra"></a><figcaption><b>Fletxa dreta.</b> El tronc surt cap a l'esquerra.</figcaption></figure>
+      <figure><a href="img/06_squished.png"><img loading="lazy" src="img/06_squished.png" width="1280" height="720" alt="Missatge SQUISHED i una làpida RIP al costat de l'arbre"></a><figcaption><b>SQUISHED!</b> Una branca t'ha enxampat.</figcaption></figure>
+      <figure><a href="img/09_out_of_time.png"><img loading="lazy" src="img/09_out_of_time.png" width="1280" height="720" alt="Missatge Out of time amb la barra de temps buida"></a><figcaption><b>Out of time!</b> Se t'ha acabat el temps.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="controls">
+  <div class="wrap">
+    <h2>Controls</h2>
+    <p class="sub">Només es juga amb quatre tecles.</p>
+    <div class="keys">
+      <div class="key"><kbd>Enter</kbd><p>Comença la partida o la reinicia</p></div>
+      <div class="key"><kbd>←</kbd><p>Talla des de l'esquerra de l'arbre</p></div>
+      <div class="key"><kbd>→</kbd><p>Talla des de la dreta de l'arbre</p></div>
+      <div class="key"><kbd>Esc</kbd><p>Tanca el joc</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="personatges">
+  <div class="wrap">
+    <h2>Personatges i gràfics</h2>
+    <p class="sub">Tot el joc és pixel art. L'abella i la destral s'han dibuixat expressament per a aquest projecte; la resta de gràfics són els del repositori.</p>
+    <div class="sprites">
+      <div class="sprite"><div class="art"><img class="smooth" src="img/sprites/player.png" alt="El bruixot llenyataire"></div><span>Jugador</span></div>
+      <div class="sprite"><div class="art"><img src="img/sprites/new_bee.png" style="width:144px" alt="L'abella"></div><span>Abella</span></div>
+      <div class="sprite"><div class="art"><img src="img/sprites/new_axe.png" style="width:160px" alt="La destral"></div><span>Destral</span></div>
+      <div class="sprite"><div class="art"><img src="img/sprites/new_rip.png" style="width:130px" alt="La làpida RIP"></div><span>Làpida</span></div>
+      <div class="sprite"><div class="art"><img src="img/sprites/new_cloud.png" style="width:128px" alt="Un núvol"></div><span>Núvol</span></div>
+      <div class="sprite"><div class="art"><img src="img/sprites/new_log.png" style="width:141px" alt="Un tronc"></div><span>Tronc</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="funcionament">
+  <div class="wrap">
+    <h2>Com funciona</h2>
+    <p class="sub">El codi està dividit en mòduls perquè cada fitxer tingui una sola responsabilitat. <code class="i">main()</code> només coordina; la resta són les peces.</p>
+
+    <div class="cols">
+      <div class="txt">
+        <h3>Mòduls</h3>
+        <p><code class="i">TimberSFML3.cpp</code> executa el bucle del joc. <code class="i">NPC</code> mou núvols i abella, <code class="i">Branches</code> porta la lògica de les branques, <code class="i">HUD</code> dibuixa els textos i <code class="i">Constants.h</code> guarda els valors compartits.</p>
+      </div>
+      <div class="diagram"><img loading="lazy" src="img/diag_moduls.png" alt="Diagrama dels mòduls del projecte"></div>
+    </div>
+
+    <div class="cols rev">
+      <div class="txt">
+        <h3>El bucle del joc</h3>
+        <p>A cada fotograma passen tres coses: es llegeix el teclat, s'actualitza l'estat (amb el temps <code class="i">dt</code> des del fotograma anterior) i es dibuixa l'escena de darrere cap endavant.</p>
+      </div>
+      <div class="diagram"><img loading="lazy" src="img/diag_bucle.png" alt="Diagrama del bucle principal: entrada, actualització i dibuix"></div>
+    </div>
+
+    <div class="cols">
+      <div class="txt">
+        <h3>Les branques</h3>
+        <p>Són un array de sis posicions (<code class="i">LEFT</code>, <code class="i">RIGHT</code> o <code class="i">NONE</code>). Cada tall les fa baixar una posició i en crea una de nova a dalt. Si la de baix coincideix amb el jugador, perds.</p>
+      </div>
+      <div class="diagram"><img loading="lazy" src="img/diag_branques.png" alt="Diagrama de com baixen les branques una posició en cada tall"></div>
+    </div>
+
+    <div class="cols rev">
+      <div class="txt">
+        <h3>Dos estats</h3>
+        <p>El joc és <b>en pausa</b> (missatge a la pantalla) o <b>jugant</b>. <code class="i">Enter</code> passa a jugar; una branca o el temps esgotat tornen a la pausa.</p>
+      </div>
+      <div class="diagram"><img loading="lazy" src="img/diag_estats.png" alt="Diagrama dels estats del joc: en pausa i jugant"></div>
+    </div>
+
+    <figure style="margin-top:28px">
+      <a href="img/captura_anotada.png"><img loading="lazy" style="border-radius:12px;border:2px solid var(--line)" src="img/captura_anotada.png" width="1600" height="900" alt="Captura del joc amb nou elements numerats"></a>
+      <figcaption><b>Elements de la pantalla:</b> 1 puntuació · 2 FPS i temps · 3 arbre · 4 jugador · 5 branca · 6 tronc volador · 7 barra de temps · 8 núvol · 9 destral.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="codi">
+  <div class="wrap">
+    <h2>Codi destacat</h2>
+    <p class="sub">Tres peces que expliquen bé com funciona el joc. El codi complet és al repositori.</p>
+
+    <div class="codeblock">
+      <div class="head"><h3>Un tall: <code class="i">chopTree</code></h3><code>TimberSFML3.cpp · línies 230–250</code></div>
+      <div class="hl"><pre><span></span><span class="c1">// One chop: the player moves to 'side', the tree goes down one position</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">chopTree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="o">&amp;</span><span class="p">](</span><span class="n">Side</span><span class="w"> </span><span class="n">side</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">placePlayer</span><span class="p">(</span><span class="n">side</span><span class="p">);</span>
+<span class="w">    </span><span class="n">score</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// Add time: less and less as the score grows (float division on purpose)</span>
+<span class="w">    </span><span class="n">timeRemaining</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">min</span><span class="p">(</span><span class="n">MAX_TIME</span><span class="p">,</span><span class="w"> </span><span class="n">timeRemaining</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">2.0f</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.15f</span><span class="p">);</span>
+<span class="w">    </span><span class="n">updateBranches</span><span class="p">(</span><span class="n">branchPositions</span><span class="p">);</span>
+<span class="w">    </span><span class="n">updateBranchSprites</span><span class="p">(</span><span class="n">branchPositions</span><span class="p">,</span><span class="w"> </span><span class="n">branches</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hud</span><span class="p">.</span><span class="n">setScore</span><span class="p">(</span><span class="n">score</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// The log flies to the opposite side of the player</span>
+<span class="w">    </span><span class="n">spriteLog</span><span class="p">.</span><span class="n">setPosition</span><span class="p">({</span><span class="w"> </span><span class="n">TREE_X</span><span class="p">,</span><span class="w"> </span><span class="n">LOG_Y</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="n">logSpeedX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">side</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Side</span><span class="o">::</span><span class="n">LEFT</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">LOG_SPEED_X</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="n">LOG_SPEED_X</span><span class="p">;</span>
+<span class="w">    </span><span class="n">logSpeedY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LOG_SPEED_Y</span><span class="p">;</span>
+<span class="w">    </span><span class="n">logActive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">    </span><span class="n">chop</span><span class="p">.</span><span class="n">play</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Has a branch reached the player's level, on the player's side?</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">branchPositions</span><span class="p">[</span><span class="n">NUM_BRANCHES</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">playerSide</span><span class="p">)</span>
+<span class="w">        </span><span class="n">endGame</span><span class="p">(</span><span class="s">"SQUISHED!"</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="p">};</span>
+</pre></div>
+
+    </div>
+    <div class="codeblock">
+      <div class="head"><h3>Mou els núvols i l'abella: <code class="i">updateNPC</code></h3><code>NPC.cpp · línies 11–27</code></div>
+      <div class="hl"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">updateNPC</span><span class="p">(</span><span class="n">NPC</span><span class="o">&amp;</span><span class="w"> </span><span class="n">npc</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">dt</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">npc</span><span class="p">.</span><span class="n">active</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Random speed between maxSpeed/2 and 1.5*maxSpeed, in the NPC direction</span>
+<span class="w">        </span><span class="n">npc</span><span class="p">.</span><span class="n">speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">maxSpeed</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">maxSpeed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">sentit</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">float</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">maxHeight</span><span class="p">);</span>
+<span class="w">        </span><span class="n">npc</span><span class="p">.</span><span class="n">sprite</span><span class="p">.</span><span class="n">setPosition</span><span class="p">({</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">posicioInicialX</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="p">});</span>
+<span class="w">        </span><span class="n">npc</span><span class="p">.</span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">npc</span><span class="p">.</span><span class="n">sprite</span><span class="p">.</span><span class="n">setPosition</span><span class="p">({</span>
+<span class="w">            </span><span class="n">npc</span><span class="p">.</span><span class="n">sprite</span><span class="p">.</span><span class="n">getPosition</span><span class="p">().</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">speed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span>
+<span class="w">            </span><span class="n">npc</span><span class="p">.</span><span class="n">sprite</span><span class="p">.</span><span class="n">getPosition</span><span class="p">().</span><span class="n">y</span>
+<span class="w">            </span><span class="p">});</span>
+<span class="w">        </span><span class="c1">// Off-screen: it will be prepared again in the next call</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">npc</span><span class="p">.</span><span class="n">sprite</span><span class="p">.</span><span class="n">getPosition</span><span class="p">().</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">-400</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">npc</span><span class="p">.</span><span class="n">sprite</span><span class="p">.</span><span class="n">getPosition</span><span class="p">().</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2100</span><span class="p">)</span>
+<span class="w">            </span><span class="n">npc</span><span class="p">.</span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+</pre></div>
+
+    </div>
+    <div class="codeblock">
+      <div class="head"><h3>Les branques baixen: <code class="i">updateBranches</code></h3><code>Branches.cpp · línies 20–39</code></div>
+      <div class="hl"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">updateBranches</span><span class="p">(</span><span class="n">Side</span><span class="w"> </span><span class="n">branchPositions</span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Move all the branches down one place</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NUM_BRANCHES</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">--</span><span class="p">)</span>
+<span class="w">        </span><span class="n">branchPositions</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">branchPositions</span><span class="p">[</span><span class="n">j</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+
+<span class="w">    </span><span class="c1">// Spawn a new branch at position 0</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span>
+<span class="w">        </span><span class="n">branchPositions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Side</span><span class="o">::</span><span class="n">LEFT</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span>
+<span class="w">        </span><span class="n">branchPositions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Side</span><span class="o">::</span><span class="n">RIGHT</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">default</span><span class="o">:</span>
+<span class="w">        </span><span class="n">branchPositions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Side</span><span class="o">::</span><span class="n">NONE</span><span class="p">;</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+
+    </div>
+  </div>
+</section>
+
+<section id="compilar">
+  <div class="wrap">
+    <h2>Com compilar-lo</h2>
+    <p class="sub">Necessites Visual Studio 2022 i SFML 3 (x64) instal·lat a <code class="i">C:\SFML64</code>.</p>
+    <ol class="steps">
+      <li>Descarrega el projecte del repositori (<b>Code → Download ZIP</b>) o clona'l amb Git.</li>
+      <li>Obre <code class="i">Timber.sln</code> i tria la configuració <b>x64</b> (Debug o Release).</li>
+      <li>Copia les DLL de SFML (<code class="i">sfml-*-3.dll</code> o <code class="i">sfml-*-d-3.dll</code>) al costat de l'executable.</li>
+      <li>Compila amb <kbd style="min-width:0;padding:2px 8px;margin:0;font-size:14px;border-bottom-width:3px">Ctrl</kbd> + <kbd style="min-width:0;padding:2px 8px;margin:0;font-size:14px;border-bottom-width:3px">Maj</kbd> + <kbd style="min-width:0;padding:2px 8px;margin:0;font-size:14px;border-bottom-width:3px">B</kbd> i executa amb <b>F5</b>. El directori de treball ha de ser la carpeta del projecte, perquè es trobin <code class="i">graphics/</code>, <code class="i">fonts/</code> i <code class="i">sound/</code>.</li>
+    </ol>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Propietat de Visual Studio</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Directoris d'inclusió</td><td><code class="i">C:\SFML64\include</code></td></tr>
+          <tr><td>Directoris de biblioteques</td><td><code class="i">C:\SFML64\lib</code></td></tr>
+          <tr><td>Dependències (Debug)</td><td><code class="i">sfml-graphics-d.lib; sfml-window-d.lib; sfml-system-d.lib; sfml-audio-d.lib</code></td></tr>
+          <tr><td>Dependències (Release)</td><td><code class="i">sfml-graphics.lib; sfml-window.lib; sfml-system.lib; sfml-audio.lib</code></td></tr>
+          <tr><td>Estàndard de C++</td><td>ISO C++17</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="errors">
+  <div class="wrap">
+    <h2>Què s'ha corregit</h2>
+    <p class="sub">Alguns dels problemes que es van trobar fins deixar el joc acabat. La llista sencera és a la documentació.</p>
+    <div class="fixes">
+      <div class="fix"><b>Imatges que faltaven</b><span>El codi demanava fitxers que no eren al repositori. Ara hi ha avisos clars si en falta algun.</span></div>
+      <div class="fix"><b>Controls invertits</b><span>La fletxa esquerra posava el jugador a la dreta.</span></div>
+      <div class="fix"><b>Divisió entera</b><span><code class="i">2 / score</code> donava 2, 1 i després 0. Ara és <code class="i">2.0f / score</code>.</span></div>
+      <div class="fix"><b>Branques simètriques</b><span>L'esquerra es girava 180° i la dreta quedava lluny del tronc. Ara es reflecteix i es calcula des de l'arbre.</span></div>
+      <div class="fix"><b>Làpida al lloc correcte</b><span>Sortia sempre a l'esquerra, fos on fos que morissis.</span></div>
+      <div class="fix"><b>Codi en mòduls</b><span>De tot en un fitxer a <code class="i">NPC</code>, <code class="i">Branches</code>, <code class="i">HUD</code> i <code class="i">Constants.h</code>.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="descarregues">
+  <div class="wrap">
+    <h2>Descàrregues</h2>
+    <p class="sub">Tria el que necessitis.</p>
+    <div class="grid3 dl">
+      <div class="card"><h3>Repositori</h3><p>Tot el codi, els gràfics, la font i els sons.</p><a class="btn" href="https://github.com/Progerard8/Timber-Gerard-Xavier">Obrir a GitHub</a></div>
+      <div class="card"><h3>Projecte en ZIP</h3><p>La versió actual de la branca principal.</p><a class="btn ghost" href="https://github.com/Progerard8/Timber-Gerard-Xavier/archive/refs/heads/main.zip">Descarregar ZIP</a></div>
+      <div class="card"><h3>Documentació</h3><p>Memòria en Word amb captures, codi explicat i proves.</p><a class="btn ghost" href="Timber_Documentacio.docx" download>Descarregar .docx</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Timber · Programació · La Salle Girona · 2026</span>
+    <span>Fet per Gerard Freixas i Xavier amb C++ i <a href="https://www.sfml-dev.org/">SFML</a></span>
+  </div>
+</footer>
+</body>
+</html>
