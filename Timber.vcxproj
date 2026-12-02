@@ -19,7 +19,16 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Branches.cpp" />
+    <ClCompile Include="HUD.cpp" />
+    <ClCompile Include="NPC.cpp" />
     <ClCompile Include="TimberSFML3.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Branches.h" />
+    <ClInclude Include="Constants.h" />
+    <ClInclude Include="HUD.h" />
+    <ClInclude Include="NPC.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -130,6 +139,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\SFML64\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    <AdditionalDependencies>sfml-graphics.lib;sfml-window.lib;sfml-system.lib;sfml-audio.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
